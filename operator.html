@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>풋살대회 운영자</title>
+
+<style>
+
+body{font-family:Arial,sans-serif;background:#f2f4f6;margin:0;padding:20px;color:#222}
+
+main{max-width:800px;margin:auto}
+
+section{background:white;padding:20px;border-radius:12px;margin-bottom:16px}
+
+input,select,button{padding:12px;margin:5px 0;border:1px solid #ccc;border-radius:7px;box-sizing:border-box}
+
+input,select{width:100%}
+
+button{background:#174b35;color:white;border:0;cursor:pointer}
+
+h1,h2{color:#174b35}
+
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+.match{border-bottom:1px solid #ddd;padding:12px 0}
+
+</style>
+
+</head>
+
+<body>
+
+<main>
+
+<h1>풋살대회 운영자</h1>
+
+<section id="login">
+
+<h2>운영자 로그인</h2>
+
+<input id="password" type="password" placeholder="운영자 비밀번호">
+
+<button onclick="login()">로그인</button>
+
+<p id="loginMsg"></p>
+
+</section>
+
+<div id="admin" style="display:none">
+
+<section>
+
+<h2>경기 등록</h2>
+
+<input id="time" placeholder="경기 시간 예: 09:00">
+
+<select id="division">
+
+<option>일반부</option><option>40대부</option><option>50대부</option>
+
+<option>60대부</option><option>여성부</option><option>군인부</option><option>청년부</option>
+
+</select>
+
+<div class="row">
+
+<input id="home" placeholder="홈팀">
+
+<input id="away" placeholder="원정팀">
+
+</div>
+
+<input id="venue" placeholder="경기장">
+
+<button onclick="addMatch()">경기 등록</button>
+
+</section>
+
+<section>
+
+<h2>등록 경기 및 점수 관리</h2>
+
+<div id="matches"></div>
+
+</section>
+
+<button onclick="logout()">로그아웃</button>
+
+</div>
+
+</main>
+
+<script>
+
+let token='';
+
+async function login(){
+
+ const password=document.getElementById('password').value;
+
+ const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password})});
+
+ const d=await r.json();
+
+ if(!r.ok){document.getElementById('loginMsg').textContent=d.error||'로그인 실패';return;}
+
+ token=d.token;
+
+ document.getElementById('login').style.display='none';
+
+ document.getElementById('admin').style.display='block';
+
+ load();
+
+}
+
+async function api(url,options={}){
+
+ options.headers={...(options.headers||{}),'Content-Type':'application/json','Authorization':'Bearer '+token};
+
+ const r=await fetch(url,options);
+
+ const d=await r.json();
+
+ if(!r.ok)throw new Error(d.error||'오류가 발생했습니다.');
+
+ return d;
+
+}
+
+async function addMatch(){
+
+ try{
+
+ await api('/api/matches',{method:'POST',body:JSON.stringify({
+
+ time:document.getElementById('time').value,
+
+ division:document.getElementById('division').value,
+
+ home:document.getElementById('home').value,
+
+ away:document.getElementById('away').value,
+
+ venue:document.getElementById('venue').value
+
+ })});
+
+ ['time','home','away','venue'].forEach(id=>document.getElementById(id).value='');
+
+ load();
+
+ }catch(e){alert(e.message);}
+
+}
+
+async function load(){
+
+ try{
+
+ const matches=await api('/api/matches');
+
+ document.getElementById('matches').innerHTML=matches.map(m=>`
+
+ <div class="match">
+
+ <b>${m.time||''} · ${m.division||''}</b><br>
+
+ ${m.home||''} vs ${m.away||''} · ${m.venue||''}
+
+ <div class="row">
+
+ <input id="score-${m.id}" placeholder="점수 예: 2-1" value="${m.score||''}">
+
+ <select id="status-${m.id}">
+
+ <option ${m.status==='예정'?'selected':''}>예정</option>
+
+ <option ${m.status==='진행중'?'selected':''}>진행중</option>
+
+ <option ${m.status==='종료'?'selected':''}>종료</option>
+
+ </select>
+
+ </div>
+
+ <button onclick="updateMatch('${m.id}')">점수·상태 저장</button>
+
+ <button onclick="deleteMatch('${m.id}')">경기 삭제</button>
+
+ </div>`).join('')||'등록된 경기가 없습니다.';
+
+ }catch(e){alert(e.message);}
+
+}
+
+async function updateMatch(id){
+
+ try{
+
+ await api('/api/matches/'+id,{method:'PATCH',body:JSON.stringify({
+
+ score:document.getElementById('score-'+id).value,
+
+ status:document.getElementById('status-'+id).value
+
+ })});
+
+ alert('저장했습니다.');load();
+
+ }catch(e){alert(e.message);}
+
+}
+
+async function deleteMatch(id){
+
+ if(!confirm('이 경기를 삭제할까요?'))return;
+
+ try{await api('/api/matches/'+id,{method:'DELETE'});load();}
+
+ catch(e){alert(e.message);}
+
+}
+
+function logout(){token='';location.reload();}
+
+</script>
+
+</body>
+
+</html>
