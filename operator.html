@@ -1,237 +1,368 @@
 <!DOCTYPE html>
-
 <html lang="ko">
-
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1">
-
-<title>풋살대회 운영자</title>
-
+<title>철원군풋살연맹 운영자</title>
 <style>
-
-body{font-family:Arial,sans-serif;background:#f2f4f6;margin:0;padding:20px;color:#222}
-
-main{max-width:800px;margin:auto}
-
-section{background:white;padding:20px;border-radius:12px;margin-bottom:16px}
-
-input,select,button{padding:12px;margin:5px 0;border:1px solid #ccc;border-radius:7px;box-sizing:border-box}
-
-input,select{width:100%}
-
-button{background:#174b35;color:white;border:0;cursor:pointer}
-
-h1,h2{color:#174b35}
-
-.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-
+*{box-sizing:border-box}
+body{margin:0;background:#f1f4f2;color:#202820;font-family:Arial,sans-serif}
+header{background:#174b35;color:white;padding:22px 16px;text-align:center}
+header h1{margin:0;font-size:24px}
+main{max-width:1050px;margin:auto;padding:14px}
+section{background:white;padding:17px;border-radius:12px;margin:14px 0;box-shadow:0 2px 8px #0000000b}
+h2{font-size:19px;color:#174b35;margin:0 0 14px}
+h3{font-size:16px;color:#174b35}
+input,select,textarea,button{font:inherit;padding:11px;border:1px solid #ccd5cf;border-radius:7px;width:100%;margin:4px 0}
+textarea{min-height:90px}
+button{background:#174b35;color:white;border:0;font-weight:bold;cursor:pointer}
+button.secondary{background:#64736a}
+button.danger{background:#a83232}
+button.small{width:auto;padding:8px 12px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.tabs button{width:auto;flex:1;min-width:100px}
+.card{border:1px solid #dce3de;border-radius:9px;padding:12px;margin:10px 0}
 .match{border-bottom:1px solid #ddd;padding:12px 0}
-
+.muted{color:#68736c;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 5px;border-bottom:1px solid #e0e5e1;text-align:center}
+th{background:#edf3ef}
+.tablewrap{overflow-x:auto}
+.hidden{display:none!important}
+.notice{background:#fff8df;padding:10px;border-radius:8px;font-size:13px}
+@media(max-width:600px){main{padding:9px}.grid,.three{grid-template-columns:1fr}section{padding:13px}header h1{font-size:21px}}
 </style>
-
 </head>
-
 <body>
+<header>
+<h1>철원군풋살연맹</h1>
+<p>대회 통합 운영자 시스템</p>
+</header>
 
 <main>
-
-<h1>풋살대회 운영자</h1>
-
 <section id="login">
-
 <h2>운영자 로그인</h2>
-
 <input id="password" type="password" placeholder="운영자 비밀번호">
-
 <button onclick="login()">로그인</button>
-
-<p id="loginMsg"></p>
-
+<p id="loginMsg" class="muted"></p>
 </section>
 
-<div id="admin" style="display:none">
+<div id="admin" class="hidden">
+<div class="tabs">
+<button onclick="showTab('teams')">팀 등록·조 편성</button>
+<button onclick="showTab('schedule')">경기 일정</button>
+<button onclick="showTab('results')">점수·결과</button>
+<button onclick="showTab('ranking')">순위표</button>
+</div>
 
-<section>
+<section id="teams">
+<h2>① 참가팀 등록 및 조 편성</h2>
+<label>대회 부문</label>
+<select id="teamDivision"></select>
+<label>참가팀 이름 (한 줄에 한 팀씩 입력)</label>
+<textarea id="teamNames" placeholder="예시&#10;철원FC&#10;한탄강FC&#10;동송FC&#10;갈말FC"></textarea>
+<p class="muted">팀 이름을 입력하고 조별 리그 대진표를 생성하면 경기가 등록됩니다. 팀은 입력한 순서대로 최대 4팀씩 A조, B조, C조로 나뉩니다.</p>
+<button onclick="generateSchedule()">조 편성 및 경기 대진표 자동 생성</button>
+<div id="teamMessage" class="muted"></div>
+</section>
 
-<h2>경기 등록</h2>
+<section id="schedule" class="hidden">
+<h2>② 경기 일정 설정</h2>
+<div class="grid">
+<div><label>경기 날짜</label><input id="matchDate" type="date"></div>
+<div><label>첫 경기 시작 시간</label><input id="startTime" type="time" value="09:00"></div>
+<div><label>경기 시간 (분)</label><input id="duration" type="number" value="20" min="1"></div>
+<div><label>경기 사이 휴식 (분)</label><input id="breakTime" type="number" value="5" min="0"></div>
+</div>
+<label>경기장 이름 (여러 개면 쉼표로 구분)</label>
+<input id="venues" placeholder="예: 1구장, 2구장">
+<label>개회식 시간</label>
+<input id="openingTime" type="time">
+<button onclick="applySchedule()">기존 경기 시간표 일괄 재배치</button>
+<p class="muted">경기장 이름은 순서대로 배정됩니다. 개회식 시간은 일정 안내용으로 설정됩니다.</p>
+</section>
 
-<input id="time" placeholder="경기 시간 예: 09:00">
-
-<select id="division">
-
-<option>일반부</option><option>40대부</option><option>50대부</option>
-
-<option>60대부</option><option>여성부</option><option>군인부</option><option>청년부</option>
-
+<section id="results" class="hidden">
+<h2>③ 경기 점수 및 결과 관리</h2>
+<div class="grid">
+<select id="filterDivision" onchange="loadMatches()">
+<option value="">전체 부문</option>
 </select>
-
-<div class="row">
-
-<input id="home" placeholder="홈팀">
-
-<input id="away" placeholder="원정팀">
-
+<select id="filterStatus" onchange="loadMatches()">
+<option value="">전체 경기 상태</option>
+<option>예정</option><option>진행중</option><option>종료</option>
+</select>
 </div>
+<div id="matches">경기 정보를 불러오는 중...</div>
+</section>
 
-<input id="venue" placeholder="경기장">
-
-<button onclick="addMatch()">경기 등록</button>
-
+<section id="ranking" class="hidden">
+<h2>④ 부문별 순위표</h2>
+<select id="rankingDivision" onchange="showRanking()"></select>
+<div id="rankingTable"></div>
+<button onclick="generateKnockout()">현재 순위 상위 4팀으로 준결승 생성</button>
+<p class="muted">승점: 승리 3점, 무승부 1점, 패배 0점. 득실차와 다득점 순으로 정렬합니다.</p>
 </section>
 
 <section>
-
-<h2>등록 경기 및 점수 관리</h2>
-
-<div id="matches"></div>
-
+<h2>⑤ 자료 내려받기</h2>
+<button onclick="downloadCSV()">경기 일정·결과 엑셀용 CSV 다운로드</button>
+<p class="muted">다운로드한 CSV 파일은 엑셀에서 열 수 있습니다.</p>
 </section>
 
-<button onclick="logout()">로그아웃</button>
-
+<button class="secondary" onclick="logout()">로그아웃</button>
 </div>
-
 </main>
 
 <script>
-
 let token='';
+let allMatches=[];
+const divisions=['일반부','40대부','50대부','60대부','여성부','군인부','청년부'];
+
+function init(){
+ ['teamDivision','rankingDivision'].forEach(id=>{
+  document.getElementById(id).innerHTML=divisions.map(x=>`<option>${x}</option>`).join('');
+ });
+ document.getElementById('filterDivision').innerHTML=
+ '<option value="">전체 부문</option>'+divisions.map(x=>`<option>${x}</option>`).join('');
+}
+init();
+
+function showTab(id){
+ ['teams','schedule','results','ranking'].forEach(x=>
+ document.getElementById(x).classList.toggle('hidden',x!==id));
+ if(id==='results')loadMatches();
+ if(id==='ranking')showRanking();
+}
 
 async function login(){
-
- const password=document.getElementById('password').value;
-
- const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password})});
-
- const d=await r.json();
-
- if(!r.ok){document.getElementById('loginMsg').textContent=d.error||'로그인 실패';return;}
-
- token=d.token;
-
- document.getElementById('login').style.display='none';
-
- document.getElementById('admin').style.display='block';
-
- load();
-
+ try{
+  const r=await fetch('/api/login',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({password:document.getElementById('password').value})
+  });
+  const d=await r.json();
+  if(!r.ok)throw Error(d.error||'로그인에 실패했습니다.');
+  token=d.token;
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('admin').classList.remove('hidden');
+  await loadMatches();
+ }catch(e){
+  document.getElementById('loginMsg').textContent=e.message;
+ }
 }
 
 async function api(url,options={}){
-
- options.headers={...(options.headers||{}),'Content-Type':'application/json','Authorization':'Bearer '+token};
-
+ options.headers={
+  ...(options.headers||{}),
+  'Content-Type':'application/json',
+  'Authorization':'Bearer '+token
+ };
  const r=await fetch(url,options);
-
  const d=await r.json();
-
- if(!r.ok)throw new Error(d.error||'오류가 발생했습니다.');
-
+ if(!r.ok)throw Error(d.error||'요청에 실패했습니다.');
  return d;
-
 }
 
-async function addMatch(){
-
+async function loadMatches(){
  try{
-
- await api('/api/matches',{method:'POST',body:JSON.stringify({
-
- time:document.getElementById('time').value,
-
- division:document.getElementById('division').value,
-
- home:document.getElementById('home').value,
-
- away:document.getElementById('away').value,
-
- venue:document.getElementById('venue').value
-
- })});
-
- ['time','home','away','venue'].forEach(id=>document.getElementById(id).value='');
-
- load();
-
+  allMatches=await api('/api/matches');
+  renderMatches();
+  showRanking();
  }catch(e){alert(e.message);}
-
 }
 
-async function load(){
-
- try{
-
- const matches=await api('/api/matches');
-
- document.getElementById('matches').innerHTML=matches.map(m=>`
-
+function renderMatches(){
+ const division=document.getElementById('filterDivision').value;
+ const status=document.getElementById('filterStatus').value;
+ const list=allMatches.filter(m=>
+  (!division||m.division===division)&&(!status||m.status===status)
+ );
+ document.getElementById('matches').innerHTML=list.map(m=>`
  <div class="match">
+  <b>${esc(m.date||'')} ${esc(m.time||'')} · ${esc(m.division||'')}</b>
+  <p>${esc(m.group||'')} ${esc(m.round||'')}</p>
+  <div>${esc(m.home||'')} vs ${esc(m.away||'')}</div>
+  <div class="muted">${esc(m.venue||'')}</div>
+  <div class="grid">
+   <input id="time-${m.id}" type="time" value="${esc(m.time||'')}">
+   <input id="venue-${m.id}" value="${esc(m.venue||'')}" placeholder="경기장">
+   <input id="score-${m.id}" value="${esc(m.score||'')}" placeholder="점수 예: 2-1">
+   <select id="status-${m.id}">
+    ${['예정','진행중','종료'].map(s=>`<option ${m.status===s?'selected':''}>${s}</option>`).join('')}
+   </select>
+  </div>
+  <button class="small" onclick="updateMatch('${m.id}')">저장</button>
+  <button class="small danger" onclick="deleteMatch('${m.id}')">삭제</button>
+ </div>`).join('')||'<p>등록된 경기가 없습니다.</p>';
+}
 
- <b>${m.time||''} · ${m.division||''}</b><br>
+async function addMatch(data){
+ return api('/api/matches',{method:'POST',body:JSON.stringify(data)});
+}
 
- ${m.home||''} vs ${m.away||''} · ${m.venue||''}
+async function generateSchedule(){
+ const division=document.getElementById('teamDivision').value;
+ const teams=document.getElementById('teamNames').value
+  .split('\n').map(x=>x.trim()).filter(Boolean);
+ if(teams.length<2){alert('최소 2팀 이상 입력해 주세요.');return;}
+ if(new Set(teams).size!==teams.length){alert('중복된 팀 이름이 있습니다.');return;}
+ if(!confirm(`${division} ${teams.length}팀의 조별 리그 경기를 생성할까요?`))return;
 
- <div class="row">
-
- <input id="score-${m.id}" placeholder="점수 예: 2-1" value="${m.score||''}">
-
- <select id="status-${m.id}">
-
- <option ${m.status==='예정'?'selected':''}>예정</option>
-
- <option ${m.status==='진행중'?'selected':''}>진행중</option>
-
- <option ${m.status==='종료'?'selected':''}>종료</option>
-
- </select>
-
- </div>
-
- <button onclick="updateMatch('${m.id}')">점수·상태 저장</button>
-
- <button onclick="deleteMatch('${m.id}')">경기 삭제</button>
-
- </div>`).join('')||'등록된 경기가 없습니다.';
-
- }catch(e){alert(e.message);}
-
+ try{
+  const groups=[];
+  for(let i=0;i<teams.length;i+=4)groups.push(teams.slice(i,i+4));
+  let count=0;
+  for(let g=0;g<groups.length;g++){
+   const arr=groups[g];
+   for(let i=0;i<arr.length;i++){
+    for(let j=i+1;j<arr.length;j++){
+     await addMatch({
+      division,group:String.fromCharCode(65+g)+'조',
+      round:'조별 리그',
+      home:arr[i],away:arr[j],
+      time:'',venue:'',score:'',status:'예정'
+     });
+     count++;
+    }
+   }
+  }
+  document.getElementById('teamMessage').textContent=
+   `${groups.length}개 조, ${count}경기를 등록했습니다.`;
+  await loadMatches();
+  showTab('results');
+ }catch(e){alert('경기 생성 중 오류: '+e.message);}
 }
 
 async function updateMatch(id){
-
  try{
-
- await api('/api/matches/'+id,{method:'PATCH',body:JSON.stringify({
-
- score:document.getElementById('score-'+id).value,
-
- status:document.getElementById('status-'+id).value
-
- })});
-
- alert('저장했습니다.');load();
-
+  await api('/api/matches/'+id,{method:'PATCH',body:JSON.stringify({
+   time:document.getElementById('time-'+id).value,
+   venue:document.getElementById('venue-'+id).value,
+   score:document.getElementById('score-'+id).value,
+   status:document.getElementById('status-'+id).value
+  })});
+  await loadMatches();
+  alert('저장했습니다.');
  }catch(e){alert(e.message);}
-
 }
 
 async function deleteMatch(id){
-
  if(!confirm('이 경기를 삭제할까요?'))return;
+ try{
+  await api('/api/matches/'+id,{method:'DELETE'});
+  await loadMatches();
+ }catch(e){alert(e.message);}
+}
 
- try{await api('/api/matches/'+id,{method:'DELETE'});load();}
+function parseScore(score){
+ const m=String(score||'').match(/^\s*(\d+)\s*[-:]\s*(\d+)\s*$/);
+ return m?[Number(m[1]),Number(m[2])]:null;
+}
 
- catch(e){alert(e.message);}
+function getRanking(division){
+ const table={};
+ const games=allMatches.filter(m=>
+  m.division===division&&m.status==='종료'&&parseScore(m.score)
+ );
+ games.forEach(m=>{
+  const s=parseScore(m.score);
+  [[m.home,s[0],s[1]],[m.away,s[1],s[0]]].forEach(([name,forGoals,against])=>{
+   if(!table[name])table[name]={name,played:0,w:0,d:0,l:0,gf:0,ga:0,pts:0};
+   const t=table[name];
+   t.played++;t.gf+=forGoals;t.ga+=against;
+   if(forGoals>against){t.w++;t.pts+=3;}
+   else if(forGoals===against){t.d++;t.pts++;}
+   else t.l++;
+  });
+ });
+ return Object.values(table).sort((a,b)=>
+  b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf
+ );
+}
 
+function showRanking(){
+ const division=document.getElementById('rankingDivision').value;
+ const rows=getRanking(division);
+ document.getElementById('rankingTable').innerHTML=`
+ <div class="tablewrap"><table>
+ <tr><th>순위</th><th>팀</th><th>경기</th><th>승</th><th>무</th><th>패</th><th>득실차</th><th>승점</th></tr>
+ ${rows.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(t.name)}</td>
+ <td>${t.played}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td>
+ <td>${t.gf-t.ga}</td><td>${t.pts}</td></tr>`).join('')}
+ </table></div>`||'<p>종료된 경기 결과가 아직 없습니다.</p>';
+}
+
+async function generateKnockout(){
+ const division=document.getElementById('rankingDivision').value;
+ const rows=getRanking(division);
+ if(rows.length<4){alert('결과가 입력된 팀이 4팀 이상이어야 합니다.');return;}
+ if(!confirm('1위 대 4위, 2위 대 3위 준결승을 생성할까요?'))return;
+ try{
+  await addMatch({division,round:'준결승',home:rows[0].name,away:rows[3].name,time:'',venue:'',score:'',status:'예정'});
+  await addMatch({division,round:'준결승',home:rows[1].name,away:rows[2].name,time:'',venue:'',score:'',status:'예정'});
+  await loadMatches();
+  alert('준결승 2경기를 생성했습니다.');
+ }catch(e){alert(e.message);}
+}
+
+function toMinutes(time){
+ const p=(time||'09:00').split(':').map(Number);
+ return p[0]*60+p[1];
+}
+function toTime(min){
+ return String(Math.floor(min/60)%24).padStart(2,'0')+':'+String(min%60).padStart(2,'0');
+}
+
+async function applySchedule(){
+ const date=document.getElementById('matchDate').value;
+ const start=toMinutes(document.getElementById('startTime').value);
+ const duration=Number(document.getElementById('duration').value)||20;
+ const rest=Number(document.getElementById('breakTime').value)||0;
+ const venues=document.getElementById('venues').value.split(',').map(x=>x.trim()).filter(Boolean);
+ const opening=document.getElementById('openingTime').value;
+ if(!confirm('모든 등록 경기의 시간을 순서대로 다시 배치할까요?'))return;
+ try{
+  let index=0;
+  for(const m of allMatches){
+   const venue=venues.length?venues[index%venues.length]:(m.venue||'');
+   const time=toTime(start+Math.floor(index/Math.max(1,venues.length))* (duration+rest));
+   await api('/api/matches/'+m.id,{method:'PATCH',body:JSON.stringify({
+    date,time,venue
+   })});
+   index++;
+  }
+  await loadMatches();
+  alert('일정 배치가 완료됐습니다.'+(opening?'\n개회식 시간: '+opening:''));
+ }catch(e){alert(e.message);}
+}
+
+function downloadCSV(){
+ const header=['날짜','시간','부문','조','라운드','홈팀','원정팀','점수','상태','경기장'];
+ const rows=allMatches.map(m=>[
+  m.date,m.time,m.division,m.group,m.round,m.home,m.away,m.score,m.status,m.venue
+ ]);
+ const csv=[header,...rows].map(row=>row.map(v=>
+  '"'+String(v??'').replace(/"/g,'""')+'"'
+ ).join(',')).join('\r\n');
+ const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);
+ a.download='철원군풋살연맹_경기일정.csv';
+ a.click();
+ URL.revokeObjectURL(a.href);
+}
+
+function esc(value){
+ return String(value??'').replace(/[&<>"']/g,c=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[c]));
 }
 
 function logout(){token='';location.reload();}
-
 </script>
-
 </body>
-
 </html>
